@@ -20,7 +20,10 @@ Entrega final del Hito 3. Las sesiones de la 1.0 siguen funcionando: al abrir la
   - pestañas Escrita, Foto / Escaneo (OCR en español con Tesseract.js v5, cargado al primer uso desde `vendor/tesseract/` o, si no está, desde el CDN jsDelivr; la foto no sale del dispositivo) y Oral / Voz (Web Speech API, que en Chrome y Edge usa internet y lo advierte), con un único texto editable;
   - no se guarda si tiene un RUT, un correo o un teléfono (RN5), queda fija al cerrar (RN4) y nunca entra en el veredicto (RN1);
   - columna `respuesta_registrada` al final de la exportación;
-  - patrón Strategy (`IProcesadorRespuesta`), con dobles de prueba para el OCR y la voz.
+  - patrón Strategy (`IProcesadorRespuesta`), con dobles de prueba para el OCR y la voz;
+  - «Señales de la respuesta» (`js/recomendacion-respuesta.js`, sin internet): bajo el texto, una tarjeta neutra describe lo observable frente a la pregunta y su marco (palabras copiadas de la pregunta, conectores, términos del marco, marcas de autoría, extensión y largo de oraciones). No propone 1 ni 0, no marca C1 a C4 y no toca el veredicto (regla 1, RN2); se oculta si no hay respuesta.
+- Navegación «‹ Anterior» y «Siguiente ›» en la pregunta sugerida, con historial de las preguntas vistas (`js/historial-preguntas.js`); en 360 px los cuatro botones quedan en 2 × 2.
+- Diálogos propios de la app (`js/dialogo.js`, `<dialog>` modal con `aria-modal`, Escape cancela y el foco empieza en la opción segura) en lugar de `window.alert` y `window.confirm`; respetan el tema claro y el oscuro.
 - Política de seguridad de contenido (CSP) en `index.html` y en `deploy/nginx.conf`: todo del propio sitio, salvo el OCR (`cdn.jsdelivr.net` y `tessdata.projectnaptha.com`).
 - Patrones de diseño (`docs/arquitectura.md`):
   - State, para el ciclo de vida de la sesión;

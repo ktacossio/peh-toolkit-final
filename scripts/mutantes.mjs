@@ -33,6 +33,13 @@ const MUTANTES = [
   ['js/respuesta/procesadores.js', '    promesa ??= conLimite(crear(), limiteMs).catch((error) => {\n      promesa = null;', '    promesa ??= conLimite(crear(), limiteMs).catch((error) => {', 'RF-14: una carga fallida del OCR no se puede reintentar'],
   ['js/respuesta/procesadores.js', '    promesa ??= conLimite(', '    promesa = conLimite(', 'RF-14: el OCR se vuelve a cargar en cada toque (no reutiliza el worker)'],
   ['js/tema.js', "  return temaValido(guardado) ?? (prefiereOscuro ? 'dark' : 'light');", "  return prefiereOscuro ? 'dark' : 'light';", 'Tema: el sistema pisa la elección guardada'],
+  ['js/historial-preguntas.js', '    return this.#posicion > 0;', '    return this.#posicion >= 0;', 'Navegación: «Anterior» habilitado en la primera pregunta'],
+  ['js/historial-preguntas.js', '(this.#vistas[this.#posicion] + 1) % this.#total', 'this.#vistas[this.#posicion] + 1', 'Navegación: «Siguiente» se sale del banco en vez de volver al inicio'],
+  ['js/dialogo.js', '        evento.preventDefault();\n        terminar(false);', '        evento.preventDefault();\n        terminar(true);', 'Diálogos: Escape confirma la acción'],
+  ['js/dialogo.js', '      (conCancelar ? cancelar : aceptar).focus();', '      aceptar.focus();', 'Diálogos: el foco empieza en la opción que confirma'],
+  ['js/recomendacion-respuesta.js', '  if (palabras(respuesta).length === 0) {\n    return null;\n  }', '', 'Señales: aparecen con la respuesta vacía'],
+  ['js/recomendacion-respuesta.js', 'const COPIA_LITERAL = 5;', 'const COPIA_LITERAL = 4;', 'Señales: cuatro palabras de la pregunta cuentan como copia'],
+  ['js/recomendacion-respuesta.js', 'partes.every((parte, j) => planas[k + j] === parte)', 'partes.every((parte, j) => planas[k + j]?.startsWith(parte))', 'Señales: «porquería» cuenta como el conector «porque»'],
 ];
 
 function correrPruebas() {

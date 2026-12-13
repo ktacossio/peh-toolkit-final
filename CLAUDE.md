@@ -10,7 +10,7 @@ App web (MVP) que asiste a quien evalúa una defensa oral o una entrevista técn
 - Plan y fechas: `docs/Plan_de_trabajo_PEH_Toolkit.xlsx`. Entrega final: 10 de diciembre de 2026.
 
 ## Reglas que no se rompen
-1. **Sin IA para juzgar.** Ningún modelo, API de IA ni heurística decide C1 a C4. Los valores los ingresa la persona que evalúa (RN2, RNF-04).
+1. **Sin IA para juzgar.** Ningún modelo, API de IA ni heurística decide C1 a C4. Los valores los ingresa la persona que evalúa (RN2, RNF-04). Las «Señales de la respuesta» (`js/recomendacion-respuesta.js`) solo describen rasgos observables del texto: nunca proponen 1 o 0, no marcan los botones ni tocan el veredicto.
 2. **Regla conjuntiva.** PEH vale 1 solo si los cuatro criterios valen 1. Sin promedios ni puntajes parciales (RN1).
 3. **«Sin evaluar» no es 0.** Mientras un criterio no tenga valor, no se calcula el veredicto y «Cerrar sesión» queda deshabilitado, indicando cuál falta (RN3).
 4. **Sesión cerrada, sesión inmutable.** Las marcas se corrigen solo mientras la sesión está abierta (RN4).
@@ -20,6 +20,7 @@ App web (MVP) que asiste a quien evalúa una defensa oral o una entrevista técn
 8. **Fuera de alcance:** detección de IA o plagio, cuentas y login, integración con LMS, guardar audio o video, biometría e Índice de Dependencia. La respuesta oral se transcribe a texto (RF-14), pero el audio no se graba ni se guarda.
 
 ## Tecnología
+- Avisos y confirmaciones con los diálogos de la app (`js/dialogo.js`: `confirmarAccion` y `avisar`, con promesas). Nunca `window.alert` ni `window.confirm`.
 - HTML, CSS y JavaScript con módulos ES. Sin framework ni paso de build.
 - Datos en IndexedDB (respaldo: `localStorage`, luego memoria), siempre a través de `js/almacen.js`. La implementación la elige `js/almacenamiento/elegir.js` al abrir la app; `almacen.js` solo conoce la interfaz getItem/setItem/removeItem. Antes de mostrar algo como guardado de forma definitiva (el cierre), esperar `confirmarGuardado()`.
 - Patrones con propósito, no decorativos: State (`estados-sesion.js`), Adapter y Singleton (`almacenamiento/`), Facade (`servicio-evaluacion.js`) y Strategy (`FORMATOS_EXPORTACION`). Las pantallas cierran y calculan el veredicto solo a través de la fachada.
@@ -46,6 +47,9 @@ peh-toolkit/
 │   ├── codigo.js         código del evaluado al azar, sin repetir, y «Copiar»
 │   ├── fisica.js         resorte amortiguado (función pura)
 │   ├── tactil.js         respuesta táctil con resortes (Liquid Glass)
+│   ├── historial-preguntas.js  «Anterior» y «Siguiente» de la pregunta sugerida
+│   ├── dialogo.js        diálogos de la app (confirmarAccion y avisar)
+│   ├── recomendacion-respuesta.js  señales observables de la respuesta (nunca 1 ni 0)
 │   └── pantallas/        crear-sesion.js, sesion.js, resultado.js, historial.js, acerca.js, banco-preguntas.js
 ├── data/banco.json       preguntas por contexto y tipo Lipman
 ├── data/microguias.json  condiciones de 1 y 0 por criterio
@@ -90,7 +94,7 @@ calcularVeredicto(valores)
 Base visual: el prototipo de Claude Design del equipo, versión móvil (Neumorphism). No se cambia su aspecto en reposo (colores, tipografía, espaciados, bordes ni sombras).
 Comportamiento: respuesta táctil inspirada en Liquid Glass (`js/tactil.js` con los resortes de `js/fisica.js`): compresión y rebote al tocar, brillo que sigue el dedo, «gota» al elegir y entrada escalonada. Solo actúa mientras algo se mueve y respeta «reducir movimiento». Hoy está en «Crear sesión»; para otro botón basta `superficieTactil(elemento)`.
 1. **Crear sesión:** contexto (aula escolar, cátedra universitaria, entrevista técnica de RRHH) y código del evaluado. El código se genera solo al elegir el contexto: 4 caracteres de un alfabeto sin I, L, O, U, 0 ni 1, que nunca repiten uno guardado en el dispositivo (`js/codigo.js`, punto 2.4 del cliente). «Otro código» lo cambia y se puede escribir uno a mano. Si uno escrito a mano ya existe, se muestra un aviso sin bloquear (pendiente de confirmar con el cliente). También lista las sesiones sin cerrar (en pausa, o abiertas que no están en curso) con código, contexto, fecha, los criterios que faltan y la causa de cada criterio «no evaluable», para retomarlas con un toque (punto 2.1, pasos 3 y 7).
-2. **Sesión:** el código destacado con «Copiar» y el recordatorio de anotarlo en la pauta; pregunta sugerida con su marco destacado debajo («Marco · dilo en voz alta», solo si tiene) y con «Otra», «Editar» y «Agregar» (con campo «Marco», ayuda con el ejemplo de Hegel y un aviso, que no bloquea, si queda vacío); C1 a C4 con botones 1 y 0 y un botón «?» para la micro-guía; al marcar 0, la lista opcional de causas dentro de la misma tarjeta (un toque elige una y deja visible solo esa; tocarla otra vez la quita); «No evaluable» al final de la micro-guía, para no cambiar la tarjeta en reposo: abre la lista de «evidencia insuficiente» y, al elegir una causa, el criterio queda sin evaluar con el aviso del cliente («Este criterio no queda registrado como incumplimiento…»); estado del veredicto («Veredicto pendiente. Falta: C3 (no evaluable).»); «Pausar» y «Cerrar sesión».
+2. **Sesión:** el código destacado con «Copiar» y el recordatorio de anotarlo en la pauta; pregunta sugerida con su marco destacado debajo («Marco · dilo en voz alta», solo si tiene) y con «‹ Anterior», «Editar», «Agregar» y «Siguiente ›» (historial de las vistas; «Anterior» apagado en la primera) (con campo «Marco», ayuda con el ejemplo de Hegel y un aviso, que no bloquea, si queda vacío); C1 a C4 con botones 1 y 0 y un botón «?» para la micro-guía; al marcar 0, la lista opcional de causas dentro de la misma tarjeta (un toque elige una y deja visible solo esa; tocarla otra vez la quita); «No evaluable» al final de la micro-guía, para no cambiar la tarjeta en reposo: abre la lista de «evidencia insuficiente» y, al elegir una causa, el criterio queda sin evaluar con el aviso del cliente («Este criterio no queda registrado como incumplimiento…»); estado del veredicto («Veredicto pendiente. Falta: C3 (no evaluable).»); «Pausar» y «Cerrar sesión».
 3. **Resultado:** el código destacado con «Copiar» (punto 2.5), veredicto, criterio o criterios fallidos con su causa (si se eligió) y su micro-guía, las cuatro marcas, «Exportar CSV», «Exportar JSON» y «Nueva sesión».
 4. **Historial:** sesiones cerradas con filtros por fecha, contexto y código; exportar.
 5. **Acerca de:** qué es la app, autor del protocolo (Fabrizzio Fatoruzzo), clasificación de los datos (texto del cliente, punto 2.7, también en el README), equipo, licencia MIT. Ningún texto afirma fechas de vigencia de la Ley 21.719.

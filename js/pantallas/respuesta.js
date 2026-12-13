@@ -15,6 +15,7 @@
 import { guardarRespuesta } from '../almacen.js';
 import { crearProcesadores, ProcesamientoNoDisponible } from '../respuesta/procesadores.js';
 import { claseReconocimientoVoz } from '../respuesta/navegador.js';
+import { analizarRespuesta } from '../recomendacion-respuesta.js';
 
 const ESPERA_GUARDADO_MS = 400;
 
@@ -26,6 +27,7 @@ let dictado = null; // AbortController del dictado en curso
 let imagenElegida = null;
 let urlVistaPrevia = null;
 let ocupado = false;
+let preguntaActiva = { texto: '', marco: null };
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -46,6 +48,7 @@ export function iniciarRespuesta({ alCambiar }) {
   const campo = $('#respuesta-registrada');
   campo.addEventListener('input', () => {
     pintarEstado('Sin guardar…');
+    pintarSenales();
     clearTimeout(temporizador);
     temporizador = setTimeout(guardarAhora, ESPERA_GUARDADO_MS);
   });
@@ -72,6 +75,13 @@ export function abrirRespuesta(nueva) {
   pintarProceso('');
   pintarEstado(nueva.respuestaRegistrada ? 'Guardada.' : '');
   elegirPestana('escrita');
+  pintarSenales();
+}
+
+// La sesión avisa qué pregunta está en pantalla, para comparar con ella.
+export function fijarPreguntaActiva({ texto = '', marco = null } = {}) {
+  preguntaActiva = { texto, marco };
+  pintarSenales();
 }
 
 // Guarda lo que haya en el campo. Devuelve true si quedó guardado (o no
@@ -107,6 +117,8 @@ export function soltarRespuesta() {
   clearTimeout(temporizador);
   limpiarImagen();
   sesion = null;
+  $('#respuesta-registrada').value = '';
+  pintarSenales();
 }
 
 // Pestañas
@@ -220,12 +232,15 @@ async function alternarDictado() {
       senal: dictado.signal,
       alParcial: (parcial) => {
         $('#respuesta-registrada').value = unir(previo, parcial);
+        pintarSenales();
       },
     });
     $('#respuesta-registrada').value = unir(previo, texto);
+    pintarSenales();
     pintarProceso(texto ? 'Dictado terminado: revisa el texto.' : 'No se escuchó nada.');
   } catch (error) {
     $('#respuesta-registrada').value = previo;
+    pintarSenales();
     pintarProceso(mensajeDe(error));
   } finally {
     dictado = null;
@@ -251,6 +266,7 @@ function agregarAlCampo(texto) {
   }
   const campo = $('#respuesta-registrada');
   campo.value = unir(campo.value.trim(), texto);
+  pintarSenales();
   guardarAhora();
 }
 
@@ -287,4 +303,35 @@ function pintarProceso(texto) {
 
 function pintarEstado(texto) {
   $('#estado-respuesta-guardado').textContent = texto;
+}
+
+// Señales de la respuesta: solo texto (nunca innerHTML) y nunca tocan los
+// botones 1 y 0 de C1 a C4 ni el veredicto (regla 1).
+function pintarSenales() {
+  const tarjeta = $('#senales-respuesta');
+  const analisis = analizarRespuesta({
+    respuesta: $('#respuesta-registrada').value,
+    pregunta: preguntaActiva.texto,
+    marco: preguntaActiva.marco,
+  });
+  tarjeta.classList.toggle('oculto', analisis === null);
+  const generales = $('#senales-generales');
+  const criterios = $('#senales-criterios');
+  generales.replaceChildren();
+  criterios.replaceChildren();
+  if (!analisis) {
+    return;
+  }
+  for (const texto of analisis.generales) {
+    const item = document.createElement('li');
+    item.textContent = texto;
+    generales.append(item);
+  }
+  for (const { criterio, nombre, observaciones } of analisis.criterios) {
+    const termino = document.createElement('dt');
+    termino.textContent = `${criterio} · ${nombre}`;
+    const detalle = document.createElement('dd');
+    detalle.textContent = observaciones.join(' ');
+    criterios.append(termino, detalle);
+  }
 }

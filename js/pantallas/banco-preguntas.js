@@ -13,6 +13,7 @@ import {
 } from '../almacen.js';
 import { obtenerBancoEnUso, validarBanco, resumirBanco, TIPOS_LIPMAN } from '../banco.js';
 import { descargarArchivo } from '../exportar.js';
+import { confirmarAccion } from '../dialogo.js';
 import { NOMBRES_CONTEXTO } from './crear-sesion.js';
 
 const TAMANO_MAXIMO = 1024 * 1024; // 1 MB: un banco de cientos de preguntas pesa mucho menos
@@ -98,8 +99,9 @@ async function descargarBancoEnUso() {
 }
 
 async function restaurar() {
-  const seguro = window.confirm(
+  const seguro = await confirmarAccion(
     '¿Volver al banco incluido en la app? El banco importado se borrará de este dispositivo.',
+    { titulo: 'Restaurar el banco', aceptar: 'Restaurar', peligro: true },
   );
   if (!seguro) {
     return;

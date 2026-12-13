@@ -110,8 +110,8 @@ def evaluar(pagina, marcas, codigo=None):
     pagina.wait_for_selector("#pantalla-sesion:not(.oculto)")
     for criterio, valor in marcas.items():
         pagina.click(f'.criterio[data-criterio="{criterio}"] .boton-marca[data-valor="{valor}"]')
-    pagina.once("dialog", lambda d: d.accept())
     pagina.click("#boton-cerrar")
+    aceptar_dialogo(pagina)
     pagina.wait_for_selector("#pantalla-resultado:not(.oculto)")
     return time.perf_counter() - inicio
 
@@ -142,6 +142,8 @@ def verificar_respuesta(pagina):
     pagina.fill("#respuesta-registrada", "Explicó la premisa y su conclusión")
     pagina.wait_for_timeout(700)
     comprobar("respuesta escrita guardada en IndexedDB", respuesta_guardada(pagina) == "Explicó la premisa y su conclusión")
+
+    verificar_senales(pagina)
 
     pagina.focus("#pestana-escrita")
     pagina.keyboard.press("ArrowRight")
@@ -213,18 +215,32 @@ def verificar_respuesta(pagina):
     )
     for criterio in ("C1", "C2", "C3", "C4"):
         pagina.click(f'.criterio[data-criterio="{criterio}"] .boton-marca[data-valor="1"]')
-    avisos = []
-    pagina.once("dialog", lambda d: (avisos.append(d.message), d.accept()))
     pagina.click("#boton-cerrar")
-    pagina.wait_for_timeout(300)
+    aviso = aceptar_dialogo(pagina)
     comprobar(
-        "respuesta con RUT: no deja cerrar la sesión",
-        pagina.is_visible("#pantalla-sesion") and avisos and "no está guardada" in avisos[0],
+        "respuesta con RUT: no deja cerrar la sesión (aviso en el diálogo de la app)",
+        pagina.is_visible("#pantalla-sesion") and "no está guardada" in aviso,
+        aviso[:80],
     )
 
     pagina.fill("#respuesta-registrada", "=SUMA(A1) respuesta final")
-    pagina.once("dialog", lambda d: d.accept())
     pagina.click("#boton-cerrar")
+    pagina.wait_for_selector("#dialogo-app[open]")
+    atributos = pagina.evaluate(
+        """() => { const d = document.querySelector('#dialogo-app');
+            return { rol: d.getAttribute('role'), modal: d.getAttribute('aria-modal'),
+                     foco: document.activeElement.id }; }"""
+    )
+    pagina.keyboard.press("Escape")
+    pagina.wait_for_selector("#dialogo-app:not([open])", state="attached")
+    comprobar(
+        "diálogo: role=dialog, aria-modal, foco en «Cancelar»; Escape cancela y la sesión sigue abierta",
+        atributos == {"rol": "dialog", "modal": "true", "foco": "dialogo-cancelar"}
+        and pagina.is_visible("#pantalla-sesion"),
+        str(atributos),
+    )
+    pagina.click("#boton-cerrar")
+    aceptar_dialogo(pagina)
     pagina.wait_for_selector("#pantalla-resultado:not(.oculto)")
     comprobar(
         "resultado: muestra la respuesta registrada",
@@ -240,6 +256,95 @@ def verificar_respuesta(pagina):
     )
     pagina.click("#boton-nueva-sesion")
     pagina.wait_for_selector("#pantalla-crear:not(.oculto)")
+
+
+# Ningún diálogo nativo (alert, confirm): todos son el diálogo de la app.
+DIALOGOS_NATIVOS = []
+
+
+def verificar_senales(pagina):
+    """Señales de la respuesta: neutras, ocultas sin texto y sin tocar C1 a C4."""
+    marcas_antes = pagina.eval_on_selector_all(
+        ".boton-marca", "bs => bs.map(b => b.getAttribute('aria-pressed'))"
+    )
+    veredicto_antes = pagina.text_content("#estado-veredicto")
+    comprobar(
+        "señales: visibles con respuesta y con C1 a C4",
+        pagina.is_visible("#senales-respuesta")
+        and pagina.locator("#senales-criterios dt").count() == 4,
+    )
+    texto = pagina.text_content("#senales-respuesta")
+    comprobar(
+        "señales: título orientativo y sin proponer 1 o 0",
+        "la evaluación oficial la realiza la persona" in texto
+        and "Vale 1" not in texto and "Vale 0" not in texto
+        and "cumple" not in texto.replace("no deciden", ""),
+        texto[:200],
+    )
+    pagina.fill("#respuesta-registrada", "Yo decidí esto porque la premisa sostiene la conclusión.")
+    comprobar(
+        "señales: se actualizan al escribir (conector «porque»)",
+        "«porque»" in pagina.text_content("#senales-criterios"),
+    )
+    marcas_despues = pagina.eval_on_selector_all(
+        ".boton-marca", "bs => bs.map(b => b.getAttribute('aria-pressed'))"
+    )
+    comprobar(
+        "señales: no marcan C1 a C4 ni cambian el veredicto (regla 1)",
+        marcas_antes == marcas_despues and pagina.text_content("#estado-veredicto") == veredicto_antes,
+    )
+    pagina.fill("#respuesta-registrada", "")
+    comprobar("señales: se ocultan con la respuesta vacía", not pagina.is_visible("#senales-respuesta"))
+    pagina.fill("#respuesta-registrada", "Explicó la premisa y su conclusión")
+    pagina.wait_for_timeout(700)
+
+
+def aceptar_dialogo(pagina):
+    """Espera el diálogo de la app, devuelve su mensaje y pulsa «Aceptar»."""
+    pagina.wait_for_selector("#dialogo-app[open]")
+    mensaje = pagina.text_content("#dialogo-mensaje")
+    pagina.click("#dialogo-aceptar")
+    pagina.wait_for_selector("#dialogo-app:not([open])", state="attached")
+    return mensaje
+
+
+def verificar_navegacion(pagina):
+    """«Anterior» y «Siguiente» de la pregunta sugerida, a 360 px."""
+    pagina.locator('input[name="contexto"][value="catedra"]').check(force=True)
+    pagina.click("#boton-crear")
+    pagina.wait_for_selector("#pantalla-sesion:not(.oculto)")
+    pagina.wait_for_timeout(300)
+    primera = pagina.text_content("#pregunta-texto")
+    al_inicio = pagina.is_disabled("#boton-anterior")
+    pagina.click("#boton-siguiente")
+    segunda = pagina.text_content("#pregunta-texto")
+    pagina.click("#boton-anterior")
+    de_vuelta = pagina.text_content("#pregunta-texto")
+    pagina.click("#boton-siguiente")
+    otra_vez = pagina.text_content("#pregunta-texto")
+    comprobar(
+        "pregunta: «Anterior» apagado al inicio; «Siguiente» y «Anterior» recorren el mismo camino",
+        al_inicio and segunda != primera and de_vuelta == primera and otra_vez == segunda,
+    )
+    medidas = pagina.evaluate(
+        """() => [...document.querySelectorAll('#pregunta-acciones button')].map((b) => ({
+            texto: b.textContent.trim(), cortado: b.scrollWidth > b.clientWidth,
+            izq: Math.round(b.getBoundingClientRect().left), arriba: Math.round(b.getBoundingClientRect().top) }))"""
+    )
+    orden = [m["texto"] for m in medidas]
+    comprobar(
+        "pregunta a 360 px: Anterior | Editar | Agregar | Siguiente en 2 × 2, sin cortar texto ni desbordar",
+        orden == ["‹ Anterior", "Editar", "Agregar", "Siguiente ›"]
+        and not any(m["cortado"] for m in medidas)
+        and medidas[0]["arriba"] == medidas[1]["arriba"] < medidas[2]["arriba"] == medidas[3]["arriba"]
+        and medidas[0]["izq"] == medidas[2]["izq"]
+        and not pagina.evaluate("document.documentElement.scrollWidth > innerWidth"),
+        str(medidas),
+    )
+    pagina.click("#boton-pausar")
+    pagina.wait_for_selector("#pantalla-crear:not(.oculto)")
+    # Lo que sigue crea otra sesión: se vuelve a elegir el contexto.
+    pagina.locator('input[name="contexto"][value="catedra"]').check(force=True)
 
 
 def tema_actual(pagina):
@@ -303,6 +408,7 @@ def main():
             else None,
         )
         pagina.on("pageerror", lambda e: errores.append(str(e)))
+        pagina.on("dialog", lambda d: (DIALOGOS_NATIVOS.append(d.message), d.dismiss()))
 
         # 1. Migración desde la versión anterior (v6 guardaba en localStorage).
         pagina.goto(BASE + "manifest.webmanifest")
@@ -371,6 +477,9 @@ def main():
         pagina.click("#boton-otro-codigo")
         comprobar("«Otro código» lo reemplaza y habilita crear", pagina.is_enabled("#boton-crear"))
 
+        # 12. Anterior y Siguiente de la pregunta sugerida.
+        verificar_navegacion(pagina)
+
         # 10. Respuesta del evaluado (RF-14).
         verificar_respuesta(pagina)
 
@@ -403,6 +512,7 @@ def main():
         # 11. Modo oscuro.
         verificar_tema(pagina)
 
+        comprobar("ningún alert ni confirm nativo del navegador", not DIALOGOS_NATIVOS, str(DIALOGOS_NATIVOS)[:200])
         comprobar("sin errores en la consola", not errores, "; ".join(errores)[:300])
         navegador.close()
 

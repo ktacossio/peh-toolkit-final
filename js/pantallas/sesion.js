@@ -1,7 +1,7 @@
 // pantallas/sesion.js — pantalla de sesión: marcas C1-C4 con botones 1 y 0,
 // corrección mientras la sesión está abierta, estado del veredicto (RF-04,
 // RF-05, RN3) y cierre con confirmación (CU-07). Cada marca se guarda al
-// instante (RNF-08). Incluye la pregunta sugerida con «Otra», «Editar» y
+// instante (RNF-08). Incluye la pregunta sugerida con «Anterior», «Siguiente», «Editar» y
 // «Agregar» (RF-02, RF-03): ediciones solo para la sesión, sin tocar el
 // banco (RN7), las micro-guías con el botón «?» (RF-06), «Pausar» para
 // retomar la sesión más tarde desde la pantalla «Crear sesión» y el código
@@ -42,7 +42,15 @@ import {
 import { generarJson, descargarArchivo } from '../exportar.js';
 import { activarCopiar } from '../codigo.js';
 import { NOMBRES_CONTEXTO } from './crear-sesion.js';
-import { iniciarRespuesta, abrirRespuesta, guardarAhora, soltarRespuesta } from './respuesta.js';
+import {
+  iniciarRespuesta,
+  abrirRespuesta,
+  guardarAhora,
+  soltarRespuesta,
+  fijarPreguntaActiva,
+} from './respuesta.js';
+import { HistorialPreguntas } from '../historial-preguntas.js';
+import { confirmarAccion, avisar } from '../dialogo.js';
 
 export const NOMBRES_CRITERIOS = {
   C1: 'Apropiación del Lenguaje',
@@ -58,7 +66,8 @@ let avisarCierre = () => {};
 // Estado de la pregunta sugerida. Vive solo en memoria: la sesión no guarda
 // qué se preguntó (requisito futuro) y las ediciones no tocan el banco (RN7).
 let preguntas = [];
-let indicePregunta = 0;
+// Preguntas del banco ya mostradas en esta sesión, para «Anterior» y «Siguiente».
+const historial = new HistorialPreguntas();
 let textoPersonalizado = null;
 let tipoPersonalizado = null; // tipo Lipman de la pregunta editada o agregada
 let marcoPersonalizado = null; // marco de la pregunta editada o agregada, si tiene
@@ -166,16 +175,15 @@ export function iniciarPantallaSesion({ alPausar, alCerrar }) {
   activarCopiar(document.querySelector('#boton-copiar-sesion'), () => sesion?.codigoEvaluado);
 
   // Pregunta sugerida (RF-02, RF-03).
-  document.querySelector('#boton-otra').addEventListener('click', () => {
-    textoPersonalizado = null;
-    tipoPersonalizado = null;
-    marcoPersonalizado = null;
-    preguntaAgregada = false;
-    if (preguntas.length > 0) {
-      indicePregunta = (indicePregunta + 1) % preguntas.length;
-    }
-    cerrarEditor();
-    mostrarPregunta();
+  // «Anterior» y «Siguiente» descartan una pregunta editada o agregada, como
+  // hacía «Otra»: la edición vale solo para la pregunta en pantalla.
+  document.querySelector('#boton-anterior').addEventListener('click', () => {
+    historial.anterior();
+    volverAlBanco();
+  });
+  document.querySelector('#boton-siguiente').addEventListener('click', () => {
+    historial.siguiente();
+    volverAlBanco();
   });
 
   // Al editar, el campo «Marco» trae el de la pregunta, para cambiarlo por el
@@ -218,8 +226,9 @@ export function iniciarPantallaSesion({ alPausar, alCerrar }) {
       return;
     }
     if (!guardarAhora()) {
-      window.alert(
+      avisar(
         'La respuesta del evaluado no está guardada: corrige lo que indica el aviso o bórrala antes de pausar.',
+        { titulo: 'No se puede pausar' },
       );
       return;
     }
@@ -241,7 +250,7 @@ function avisarSiNoSeGuardo(error, consecuencia) {
   if (!(error instanceof ErrorAlmacenamiento)) {
     throw error;
   }
-  window.alert(`${error.message} ${consecuencia}`);
+  avisar(`${error.message} ${consecuencia}`, { titulo: 'No se pudo guardar' });
 }
 
 export function abrirSesion(nueva) {
@@ -252,9 +261,18 @@ export function abrirSesion(nueva) {
   prepararPreguntas();
 }
 
+function volverAlBanco() {
+  textoPersonalizado = null;
+  tipoPersonalizado = null;
+  marcoPersonalizado = null;
+  preguntaAgregada = false;
+  cerrarEditor();
+  mostrarPregunta();
+}
+
 async function prepararPreguntas() {
   preguntas = [];
-  indicePregunta = 0;
+  historial.reiniciar(0);
   textoPersonalizado = null;
   tipoPersonalizado = null;
   marcoPersonalizado = null;
@@ -265,6 +283,7 @@ async function prepararPreguntas() {
   } catch (error) {
     console.warn(error);
   }
+  historial.reiniciar(preguntas.length);
   mostrarPregunta();
 }
 
@@ -277,8 +296,8 @@ function mostrarPregunta() {
     const nombreTipo = tipoPersonalizado ? ` · ${TIPOS_LIPMAN[tipoPersonalizado]}` : '';
     tipo.textContent = `${origen}${nombreTipo} · solo esta sesión`;
     texto.textContent = textoPersonalizado;
-  } else if (preguntas.length > 0) {
-    const pregunta = preguntas[indicePregunta];
+  } else if (historial.actual !== null) {
+    const pregunta = preguntas[historial.actual];
     tipo.textContent = `Pregunta sugerida · ${TIPOS_LIPMAN[pregunta.tipo]}`;
     texto.textContent = pregunta.texto;
   } else {
@@ -287,10 +306,17 @@ function mostrarPregunta() {
       'No hay preguntas para este contexto. Puedes agregar una con «Agregar».';
   }
 
+  // «Anterior» se apaga en la primera pregunta; «Siguiente», si no hay otra.
+  document.querySelector('#boton-anterior').disabled = !historial.puedeRetroceder();
+  document.querySelector('#boton-siguiente').disabled = !historial.puedeAvanzar();
+
   // El marco va solo si la pregunta tiene uno; si no, la tarjeta queda como antes.
   const marco = marcoMostrado();
   document.querySelector('#pregunta-marco').classList.toggle('oculto', marco === null);
   document.querySelector('#pregunta-marco-texto').textContent = marco ?? '';
+
+  // Las señales de la respuesta se comparan con la pregunta en pantalla.
+  fijarPreguntaActiva({ texto: texto.textContent, marco });
 }
 
 // Tipo Lipman de la pregunta que está en pantalla, o null si no tiene.
@@ -298,7 +324,7 @@ function tipoMostrado() {
   if (textoPersonalizado) {
     return tipoPersonalizado;
   }
-  return preguntas[indicePregunta]?.tipo ?? null;
+  return preguntas[historial.actual]?.tipo ?? null;
 }
 
 // Marco de la pregunta que está en pantalla (punto 2.3), o null si no tiene.
@@ -306,7 +332,7 @@ function marcoMostrado() {
   if (textoPersonalizado) {
     return marcoPersonalizado;
   }
-  return marcoDe(preguntas[indicePregunta]);
+  return marcoDe(preguntas[historial.actual]);
 }
 
 function abrirEditor(modo, textoInicial, marcoInicial) {
@@ -429,20 +455,25 @@ async function intentarCerrar() {
   // La respuesta del evaluado se cierra con la sesión (RN4): no se cierra si
   // quedó sin guardar, por ejemplo porque tiene un RUT (RN5).
   if (!guardarAhora()) {
-    window.alert(
+    avisar(
       'La respuesta del evaluado no está guardada: corrige lo que indica el aviso o bórrala antes de cerrar.',
+      { titulo: 'No se puede cerrar' },
     );
     return;
   }
-  const seguro = window.confirm(
+  // «cerrando» se marca antes de preguntar: un segundo toque mientras el
+  // diálogo está abierto no abre otro ni cierra dos veces.
+  cerrando = true;
+  const seguro = await confirmarAccion(
     'Se calculará el veredicto y el registro no se podrá modificar. ¿Cerrar la sesión?',
+    { titulo: 'Cerrar la sesión', aceptar: 'Cerrar sesión' },
   );
-  if (!seguro) {
+  if (!seguro || !sesion) {
+    cerrando = false;
     return;
   }
   const botonCerrar = document.querySelector('#boton-cerrar');
   botonCerrar.disabled = true;
-  cerrando = true;
   let cerrada;
   try {
     cerrada = await cerrarEvaluacion(sesion.id);
@@ -465,12 +496,13 @@ async function intentarCerrar() {
 // CU-07, flujo 6a: si el cierre no se pudo guardar, la sesión sigue abierta
 // y editable, y se ofrece descargar un respaldo JSON con las marcas y el
 // veredicto para no perder la evaluación.
-function ofrecerRespaldo(error) {
-  const respaldar = window.confirm(
+async function ofrecerRespaldo(error) {
+  const respaldar = await confirmarAccion(
     `${error.message} La sesión sigue abierta y no se descartó.\n\n` +
       '¿Descargar ahora un respaldo JSON con las marcas y el veredicto?',
+    { titulo: 'No se pudo cerrar', aceptar: 'Descargar respaldo', cancelar: 'Ahora no' },
   );
-  if (!respaldar) {
+  if (!respaldar || !sesion) {
     return;
   }
   const respaldo = respaldoDeCierre(sesion);

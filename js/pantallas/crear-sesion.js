@@ -21,6 +21,7 @@ import {
 import { cargarJustificaciones, textoJustificacion } from '../banco.js';
 import { generarCodigo } from '../codigo.js';
 import { detectarDatoPersonal } from '../privacidad.js';
+import { confirmarAccion, avisar } from '../dialogo.js';
 import {
   superficieTactil,
   campoVivo,
@@ -136,7 +137,7 @@ export function iniciarCrearSesion({ alCrear, alRetomar }) {
   });
 
   // «Retomar» y «Descartar» de las sesiones sin cerrar, por delegación.
-  document.querySelector('#lista-retomables').addEventListener('click', (evento) => {
+  document.querySelector('#lista-retomables').addEventListener('click', async (evento) => {
     const boton = evento.target.closest('button[data-accion]');
     if (!boton) {
       return;
@@ -153,7 +154,11 @@ export function iniciarCrearSesion({ alCrear, alRetomar }) {
       avisarRetomar(retomada);
       return;
     }
-    const seguro = window.confirm('¿Descartar esta sesión sin cerrar y todas sus marcas?');
+    const seguro = await confirmarAccion('¿Descartar esta sesión sin cerrar y todas sus marcas?', {
+      titulo: 'Descartar la sesión',
+      aceptar: 'Descartar',
+      peligro: true,
+    });
     if (seguro) {
       try {
         descartarSesion(id);
@@ -173,7 +178,7 @@ function avisarSiNoSeGuardo(error, consecuencia) {
   if (!(error instanceof ErrorAlmacenamiento)) {
     throw error;
   }
-  window.alert(`${error.message} ${consecuencia}`);
+  avisar(`${error.message} ${consecuencia}`, { titulo: 'No se pudo guardar' });
 }
 
 // Se llama cada vez que se vuelve a esta pantalla, para que la lista de

@@ -10,6 +10,7 @@ import { iniciarPantallaHistorial, abrirHistorial } from './pantallas/historial.
 import { iniciarPantallaAcerca } from './pantallas/acerca.js';
 import { iniciarPantallaBanco, abrirBanco } from './pantallas/banco-preguntas.js';
 import { iniciarInterruptorTema } from './tema.js';
+import { avisar } from './dialogo.js';
 
 // El interruptor de tema funciona desde el inicio, antes de abrir IndexedDB.
 iniciarInterruptorTema({ boton: document.querySelector('#boton-tema') });
@@ -22,19 +23,20 @@ iniciarInterruptorTema({ boton: document.querySelector('#boton-tema') });
 const { almacenamiento, tipo: tipoAlmacenamiento } = await elegirAlmacenamiento({
   alFallar: (error) => {
     console.error(error);
-    window.alert(
+    avisar(
       'No se pudo guardar el último cambio en este dispositivo (almacenamiento lleno o bloqueado). ' +
         'La app se recargará con lo último que sí quedó guardado.',
-    );
-    window.location.reload();
+      { titulo: 'No se pudo guardar', aceptar: 'Recargar' },
+    ).then(() => window.location.reload());
   },
 });
 usarAlmacenamiento(almacenamiento);
 document.documentElement.dataset.almacenamiento = tipoAlmacenamiento;
 if (tipoAlmacenamiento === 'memoria') {
-  window.alert(
+  avisar(
     'Este navegador no permite guardar datos (¿modo privado?). Puedes evaluar, ' +
       'pero si recargas la página se pierde lo que no hayas exportado.',
+    { titulo: 'Sin almacenamiento' },
   );
 }
 

@@ -142,10 +142,14 @@
           <span id="pregunta-marco-texto"></span>
         </p>
 
+        <!-- Anterior | Editar | Agregar | Siguiente: «Anterior» vuelve por las
+             preguntas ya mostradas en esta sesión; «Siguiente» avanza por
+             ellas y, al final, trae una nueva del banco. -->
         <div class="pregunta-acciones" id="pregunta-acciones">
-          <button type="button" id="boton-otra" class="boton-suave">Otra</button>
+          <button type="button" id="boton-anterior" class="boton-suave boton-navegar" aria-label="Pregunta anterior">‹ Anterior</button>
           <button type="button" id="boton-editar" class="boton-suave">Editar</button>
           <button type="button" id="boton-agregar" class="boton-suave">Agregar</button>
+          <button type="button" id="boton-siguiente" class="boton-suave boton-navegar" aria-label="Pregunta siguiente">Siguiente ›</button>
         </div>
 
         <div id="pregunta-editor" class="oculto">
@@ -219,6 +223,15 @@
         <p class="ayuda aviso-marco oculto" id="aviso-respuesta-pii" role="alert"></p>
         <p class="ayuda estado-guardado" id="estado-respuesta-guardado" aria-live="polite"></p>
         <p class="ayuda">Nunca escribas nombre, RUT ni contacto: la app no lo guarda.</p>
+
+        <!-- Señales de la respuesta: solo rasgos observables del texto. No
+             proponen 1 ni 0 ni tocan las marcas (regla 1, RN2). -->
+        <aside class="senales oculto" id="senales-respuesta" aria-labelledby="senales-titulo">
+          <h3 class="senales-titulo" id="senales-titulo">Señales de la respuesta (orientativas — la evaluación oficial la realiza la persona)</h3>
+          <p class="ayuda">Describen el texto; no deciden C1 a C4. La marca de cada criterio la pones tú.</p>
+          <ul class="senales-generales" id="senales-generales"></ul>
+          <dl class="senales-criterios" id="senales-criterios"></dl>
+        </aside>
       </section>
 
       <div id="lista-criterios"></div>
@@ -434,7 +447,7 @@
         </p>
         <p>
           Código fuente:
-          <a href="https://github.com/ktacossio/peh-toolkit-final">github.com/ktacossio/peh-toolkit-final</a>
+          <a href="https://github.com/6MarkRyzer9/peh-toolkit">github.com/6MarkRyzer9/peh-toolkit</a>
         </p>
       </div>
 
@@ -494,5 +507,17 @@
   </main>
 
   <script type="module" src="js/app.js"></script>
+  <!-- Diálogo de la app (js/dialogo.js), en lugar de confirm() y alert()
+       del navegador. showModal() lo hace modal: el resto queda inerte y
+       Escape cancela. -->
+  <dialog id="dialogo-app" class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-mensaje">
+    <h2 class="dialogo-titulo" id="dialogo-titulo"></h2>
+    <p class="dialogo-mensaje" id="dialogo-mensaje"></p>
+    <div class="dialogo-acciones">
+      <button type="button" id="dialogo-cancelar" class="boton-suave"></button>
+      <button type="button" id="dialogo-aceptar" class="boton-dialogo-aceptar"></button>
+    </div>
+  </dialog>
+
 </body>
 </html>

@@ -65,6 +65,7 @@
   --deshabilitado-texto: #64748b;
   --hover-suave: rgba(255, 255, 255, 0.6);
   --brillo-color: rgba(255, 255, 255, 0.65);
+  --velo: rgba(15, 23, 42, 0.45);
   --sombra-tactil-cerca: rgba(15, 23, 42, 0.06);
   --sombra-tactil-lejos: rgba(15, 23, 42, 0.05);
   --relieve: rgba(255, 255, 255, 0);
@@ -137,6 +138,7 @@
   --deshabilitado-texto: #a1a1aa;
   --hover-suave: rgba(255, 255, 255, 0.06);
   --brillo-color: rgba(255, 255, 255, 0.12);
+  --velo: rgba(0, 0, 0, 0.6);
 }
 
 /* En oscuro, el hover de los botones secundarios aclara la superficie y el
@@ -533,10 +535,26 @@ button:disabled,
   display: block;
 }
 
+/* Anterior | Editar | Agregar | Siguiente: cuatro columnas iguales; en
+   pantallas angostas, dos por fila (Anterior y Editar arriba, Agregar y
+   Siguiente abajo), así «Anterior» queda a la izquierda y «Siguiente» a la
+   derecha sin cortar texto. */
 .pregunta-acciones {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
+}
+
+.pregunta-acciones button {
+  min-width: 0;
+  padding: 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .pregunta-acciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .boton-suave {
@@ -1281,6 +1299,136 @@ code {
       box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.2);
     }
   }
+}
+
+/* Diálogo de la app (js/dialogo.js): reemplaza confirm() y alert(). Usa las
+   mismas variables que las tarjetas, así sigue el modo claro y el oscuro.
+   La acción principal es azul (blanco 5,2:1); si destruye algo
+   («Descartar», «Restaurar»), roja (blanco 4,8:1) y dice qué hace. */
+.dialogo {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  color: var(--texto);
+  background: var(--superficie-solida);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-reposo), 0 24px 48px rgba(0, 0, 0, 0.25);
+}
+
+.dialogo::backdrop {
+  background: var(--velo, rgba(15, 23, 42, 0.5));
+}
+
+.dialogo-titulo {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dialogo-mensaje {
+  margin: 0 0 24px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.dialogo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialogo-acciones button {
+  min-width: 112px;
+}
+
+.boton-dialogo-aceptar {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #fff;
+}
+
+.dialogo[data-tono="peligro"] .boton-dialogo-aceptar {
+  background: var(--no-cumple-solido);
+  border-color: var(--no-cumple-solido);
+}
+
+@media (hover: hover) {
+  .boton-dialogo-aceptar:hover:not(:disabled) {
+    background: var(--acento-hover);
+    border-color: var(--acento-hover);
+    color: #fff;
+  }
+
+  .dialogo[data-tono="peligro"] .boton-dialogo-aceptar:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialogo[open] {
+    animation: dialogo-entra 220ms var(--resorte);
+  }
+
+  .dialogo[open]::backdrop {
+    animation: velo-entra 180ms ease-out;
+  }
+
+  @keyframes dialogo-entra {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+  }
+
+  @keyframes velo-entra {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Señales de la respuesta: tono neutro y borde punteado, a propósito sin
+   los colores de «cumple» y «no cumple», para que no se lea como una marca
+   (regla 1). */
+.senales {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+  background: var(--superficie-hundida);
+  color: var(--texto);
+}
+
+.senales-titulo {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.senales-generales {
+  margin: 8px 0;
+  padding-left: 20px;
+  color: var(--texto-suave);
+}
+
+.senales-criterios {
+  margin: 0;
+}
+
+.senales-criterios dt {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.senales-criterios dd {
+  margin: 2px 0 0;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
 }
 
 /* Comportamiento táctil (Liquid Glass): js/tactil.js anima con resortes las

@@ -108,7 +108,7 @@ Las tres las revisa el pipeline (`.github/workflows/ci.yml`) en cada pull reques
 ```bash
 npm test                 # 204 pruebas (unitarias, integración y contrato)
 npm run cobertura        # cobertura con umbral del 80 %
-npm run mutantes         # 16 errores a propósito; umbral del 90 %
+npm run mutantes         # 26 errores a propósito; umbral del 90 %
 npm run lint             # complejidad ≤ 10 (descarga ESLint con npx; no queda como dependencia)
 python3 scripts/verificar-navegador.py   # sistema en Chromium (requiere Playwright)
 ```

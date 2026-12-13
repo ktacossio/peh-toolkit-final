@@ -13,7 +13,7 @@
 - `js/almacen.js`: sesiones en `localStorage` (crear, marcar, cerrar, descartar), con 10 pruebas propias. Las sesiones cerradas son inmutables (RN4) y los datos corruptos no rompen la lectura.
 - Pantalla de sesión (`js/pantallas/sesion.js`): marcas C1–C4 con botones 1/0 (corregibles, RF-05), estado por texto además de color (RNF-14), atajos de teclado 1–4, Shift+1–4 y C para cerrar, estado del veredicto («Falta: C4», RN3) y «Cerrar sesión» deshabilitado mientras falte un criterio. Cada marca se guarda al instante y sobrevive a recargar la página (RNF-08, verificado en el navegador).
 - Cierre de sesión (CU-07): confirmación «no se podrá modificar», veredicto calculado con el motor, registro inmutable guardado.
-- Pregunta sugerida en la sesión (RF-02, RF-03): preguntas del contexto desde `data/banco.json`, «Otra» pasa a la siguiente, «Editar» y «Agregar» usan la pregunta solo en esa sesión sin tocar el banco (RN7) ni las marcas (verificado: editar con C1 marcado conserva la marca).
+- Pregunta sugerida en la sesión (RF-02, RF-03): preguntas del contexto desde `data/banco.json`, «‹ Anterior» y «Siguiente ›» recorren las vistas (antes «Otra»), «Editar» y «Agregar» usan la pregunta solo en esa sesión sin tocar el banco (RN7) ni las marcas (verificado: editar con C1 marcado conserva la marca).
 - Micro-guías en la sesión (RF-06, CU-05): botón «?» en cada criterio que abre las condiciones de 1 y 0 dentro de la misma tarjeta, sin tapar los botones de marca; se puede marcar con el panel abierto (verificado en el navegador).
 - Exportación (RF-11): `js/exportar.js` genera CSV (UTF-8 con BOM, separador «;», fechas ISO 8601, una fila por sesión con los campos de la tabla 1) y JSON con los mismos campos; 5 pruebas propias. Botones habilitados en la pantalla de resultado (verificado en el navegador con una sesión real).
 - Historial (RF-10): pantalla con las sesiones cerradas (más recientes primero), filtros por rango de fechas de cierre, contexto y código (parcial, sin distinguir mayúsculas) y exportación de lo filtrado a CSV/JSON. El filtro es una función pura en `almacen.js` con 5 pruebas. Verificado en el navegador a 375 px, sin desplazamiento horizontal.
@@ -159,6 +159,13 @@
   - CSP en `index.html` y Nginx: `cdn.jsdelivr.net` y `tessdata.projectnaptha.com`. Service worker v10.
   - 230 pruebas (12 nuevas con un Tesseract falso, sin internet), 19 de 19 mutantes, 32 de 32 comprobaciones en Chromium (CDN interceptado: caído y luego con un Tesseract falso con CORS).
   - Falta: probar una foto real en GitHub Pages; actualizar en `docs/arquitectura.md` la decisión «OCR desde `vendor/tesseract/`, CDN descartado».
+
+- **13-12-2026 · Navegación de preguntas, diálogos propios y señales de la respuesta.**
+  - «Otra» se reemplazó por «‹ Anterior» y «Siguiente ›» (orden: Anterior, Editar, Agregar, Siguiente), con historial de las preguntas vistas (`js/historial-preguntas.js`). «Anterior» se apaga en la primera; «Siguiente» avanza en el historial y al final trae una nueva. En 360 px van en 2 × 2.
+  - Los `alert` y `confirm` nativos pasaron a diálogos de la app (`js/dialogo.js`): `<dialog>` modal con `role="dialog"` y `aria-modal`, promesas, cola, Escape cancela, foco en la opción segura y vuelta del foco al terminar. Usan las variables del tema.
+  - «Señales de la respuesta» (`js/recomendacion-respuesta.js`, función pura sin internet): se pidió una «Recomendación» con 1 o 0 sugerido por criterio, pero la regla 1 dice que ninguna heurística decide C1 a C4. El equipo eligió mostrar solo señales observables, sin 1 ni 0. Una prueba revisa que nunca proponga valores y otra en Chromium que no cambie las marcas ni el veredicto.
+  - Service worker v12. 255 pruebas, 26 de 26 mutantes, 41 de 41 comprobaciones en Chromium (con las cabeceras de Nginx) y ningún diálogo nativo.
+  - Falta: que el cliente vea las señales y diga si las quiere; actualizar las diapositivas y el guion (aún dicen «Otra», 158 pruebas y «Confirmar»).
 
 ## Pendiente
 
