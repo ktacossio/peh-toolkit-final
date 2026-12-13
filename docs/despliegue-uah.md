@@ -92,7 +92,7 @@ Para volver atrás, se hace lo mismo con la etiqueta anterior. Las sesiones de l
 git checkout v1.1.0
 node --test                                    # las pruebas deben pasar antes de publicar
 mkdir -p publicar
-cp -r index.html manifest.webmanifest service-worker.js css js data iconos vendor publicar/
+cp -r index.html manifest.json sw.js css js data icons vendor publicar/
 printf '{"version":"1.1.0"}\n' > publicar/version.json
 ```
 
@@ -110,9 +110,8 @@ rsync -av --delete publicar/ usuario@<servidor>.uah.cl:~/public_html/peh/
 En **Apache**, se crea `~/public_html/peh/.htaccess`:
 
 ```apache
-AddType application/manifest+json .webmanifest
 AddType text/javascript .js
-<FilesMatch "^(index\.html|service-worker\.js|manifest\.webmanifest|version\.json)$">
+<FilesMatch "^(index\.html|sw\.js|manifest\.json|version\.json)$">
   Header set Cache-Control "no-cache"
 </FilesMatch>
 Header always set X-Content-Type-Options "nosniff"

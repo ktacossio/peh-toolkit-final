@@ -171,6 +171,11 @@ body {
   color: var(--texto);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  /* PWA en iPhone (barra «black-translucent», viewport-fit=cover): la app
+     se dibuja bajo la barra de estado y la muesca; estos márgenes la dejan
+     fuera. En el navegador valen 0. */
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+    env(safe-area-inset-left, 0);
 }
 
 .pantalla {

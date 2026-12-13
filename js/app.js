@@ -2,6 +2,7 @@
 // entre pantallas.
 
 import { obtenerSesionActiva, usarAlmacenamiento } from './almacen.js';
+import { registrarServiceWorker } from './actualizacion.js';
 import { elegirAlmacenamiento } from './almacenamiento/elegir.js';
 import { iniciarCrearSesion, abrirCrearSesion } from './pantallas/crear-sesion.js';
 import { iniciarPantallaSesion, abrirSesion } from './pantallas/sesion.js';
@@ -135,9 +136,14 @@ if (sesionActiva) {
   irACrear();
 }
 
-// PWA: el service worker guarda una copia de la app para funcionar sin
-// internet (RNF-06, RNF-08). Si el navegador no lo soporta o el registro
-// falla, la app sigue funcionando igual, solo que necesita conexión.
+// PWA: el service worker (sw.js) guarda una copia de la app para funcionar
+// sin internet (RNF-06, RNF-08) y la actualiza tras cada despliegue
+// (js/actualizacion.js). Si el navegador no lo soporta o el registro falla,
+// la app sigue funcionando igual, solo que necesita conexión.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  registrarServiceWorker({
+    contenedor: navigator.serviceWorker,
+    documento: document,
+    recargar: () => window.location.reload(),
+  }).catch(() => {});
 }

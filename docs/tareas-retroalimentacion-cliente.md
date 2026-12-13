@@ -8,7 +8,7 @@ El cliente declaró que aprobaría el MVP tal como está: **nada de esto condici
 
 - Una tarea a la vez: se implementa, se prueba, se explica en palabras simples y se espera el visto bueno antes de seguir.
 - Cada tarea con código trae su prueba en `tests/` y deja `node --test` en verde.
-- Si una tarea agrega un archivo (JSON o JS), se suma a la lista de `service-worker.js` y se sube su `VERSION`. Si no, la app deja de funcionar sin internet.
+- Si una tarea agrega un archivo (JSON o JS), se suma a la lista de `sw.js` y se sube su `VERSION`. Si no, la app deja de funcionar sin internet.
 - Se revisa a 360 px de ancho, sin desplazamiento horizontal, con botones de 44 × 44 px y el estado indicado con texto además de color.
 - El diseño neumórfico no cambia (ver `CLAUDE.md`). El motor (`js/motor.js`) no se toca: ninguna propuesta lo necesita.
 - Al terminar cada tarea se actualiza `PROGRESO.md` y se marca aquí como hecha.
@@ -95,7 +95,7 @@ Tareas 1 a 6: unas 3,5 a 4,5 horas. Tareas 7 a 9: 3,5 a 5 horas. Las estimacione
   - «Otro código» lo cambia con un toque.
   - Se puede seguir escribiendo uno a mano, con el formato actual.
 - **Ver y copiar el código:** destacado con «Copiar» en el resultado (lo pide el cliente) y también al empezar la sesión (sugerencia nuestra). Va con una línea que recuerde anotarlo en la pauta junto a la persona: con códigos al azar, esa anotación es la única forma de saber después quién era quién, por ejemplo ante una apelación.
-- **Archivos:** `js/codigo.js` y `tests/codigo.test.js` (nuevos), `js/pantallas/crear-sesion.js`, `js/pantallas/sesion.js`, `js/pantallas/resultado.js`, `index.html`, `service-worker.js`.
+- **Archivos:** `js/codigo.js` y `tests/codigo.test.js` (nuevos), `js/pantallas/crear-sesion.js`, `js/pantallas/sesion.js`, `js/pantallas/resultado.js`, `index.html`, `sw.js`.
 - **Por decidir con el cliente:** qué pasa si a mano se escribe un código que ya existe (pregunta 1 del final).
 
 **Listo cuando:**
@@ -129,7 +129,7 @@ Tareas 1 a 6: unas 3,5 a 4,5 horas. Tareas 7 a 9: 3,5 a 5 horas. Las estimacione
   - Marcar 1 después borra la justificación.
 - **En el resultado:** se ve la causa, por ejemplo «Falló: C3 · Afirmó algo factualmente falso».
 - **Exportación:** columnas `justificaciones` y `version_catalogo`, al final, para no mover las existentes.
-- **Archivos:** `data/justificaciones.json`, `js/banco.js`, `js/almacen.js`, `js/exportar.js`, `js/pantallas/sesion.js`, `js/pantallas/resultado.js`, `service-worker.js`, y las pruebas de almacén, banco y exportación.
+- **Archivos:** `data/justificaciones.json`, `js/banco.js`, `js/almacen.js`, `js/exportar.js`, `js/pantallas/sesion.js`, `js/pantallas/resultado.js`, `sw.js`, y las pruebas de almacén, banco y exportación.
 
 **Listo cuando:**
 - Las pruebas cubren guardar, cambiar y borrar la justificación, que no se pueda cambiar con la sesión cerrada (RN4) y las columnas nuevas.

@@ -17,7 +17,7 @@ const aRuta = (ruta) => ruta.split('\\').join('/');
 
 // Las rutas de ARCHIVOS, sin el «./» inicial.
 function archivosEnCache() {
-  const codigo = leer('service-worker.js');
+  const codigo = leer('sw.js');
   const lista = codigo.match(/const ARCHIVOS = \[([\s\S]*?)\];/)[1];
   return [...lista.matchAll(/'\.\/([^']*)'/g)].map(([, ruta]) => ruta);
 }
@@ -32,8 +32,8 @@ function archivosDe(carpeta) {
 const ENCACHE = archivosEnCache();
 const QUE_SIRVE_LA_APP = [
   'index.html',
-  'manifest.webmanifest',
-  ...['css', 'js', 'data', 'iconos'].flatMap(archivosDe),
+  'manifest.json',
+  ...['css', 'js', 'data', 'icons'].flatMap(archivosDe),
 ];
 
 test('la caché incluye la página de inicio', () => {
@@ -43,7 +43,7 @@ test('la caché incluye la página de inicio', () => {
 
 test('cada archivo que la app sirve está en la caché del service worker', () => {
   const faltan = QUE_SIRVE_LA_APP.filter((ruta) => !ENCACHE.includes(ruta));
-  assert.deepEqual(faltan, [], `Agrega a ARCHIVOS en service-worker.js: ${faltan.join(', ')}`);
+  assert.deepEqual(faltan, [], `Agrega a ARCHIVOS en sw.js: ${faltan.join(', ')}`);
 });
 
 test('cada archivo de la caché existe (si no, la instalación del service worker falla entera)', () => {
@@ -62,6 +62,6 @@ test('cada módulo que se importa está en la caché', () => {
 });
 
 test('el service worker responde desde la caché cuando la red falla', () => {
-  const codigo = leer('service-worker.js');
+  const codigo = leer('sw.js');
   assert.match(codigo, /\.catch\(\(\) => caches\.match\(/);
 });

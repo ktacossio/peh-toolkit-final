@@ -167,6 +167,14 @@
   - Service worker v12. 255 pruebas, 26 de 26 mutantes, 41 de 41 comprobaciones en Chromium (con las cabeceras de Nginx) y ningún diálogo nativo.
   - Falta: que el cliente vea las señales y diga si las quiere; actualizar las diapositivas y el guion (aún dicen «Otra», 158 pruebas y «Confirmar»).
 
+- **13-12-2026 · PWA instalable con actualización automática.**
+  - `manifest.webmanifest` → `manifest.json` (nombre y nombre corto «PEH Toolkit», `start_url` y `scope` «./», standalone, fondo y tema `#161618`). `iconos/` → `icons/`: PNG de 192 y 512 «any maskable» (monograma PEH dentro de la zona segura), que también usa el iPhone; se quitó `apple-touch-icon.png`.
+  - `index.html`: manifiesto, `theme-color`, `mobile-web-app-capable`, las tres etiquetas `apple-mobile-web-app-*`, `apple-touch-icon` y `viewport-fit=cover`; el `body` respeta las zonas seguras.
+  - `service-worker.js` → `sw.js` (v13): primero la red, `skipWaiting`, `clients.claim` y limpieza de cachés viejas, como antes. `js/actualizacion.js` lo registra con `updateViaCache: 'none'`, llama a `update()` al cargar y al volver a la app, y recarga una vez con `controllerchange` (no en la primera instalación ni mientras alguien escribe o tiene un diálogo abierto).
+  - Actualizados Dockerfile, Nginx, la guía de despliegue, `smoke.mjs` y las pruebas. `docs/arquitectura.md` no se tocó y todavía dice `service-worker.js`.
+  - 274 pruebas, 31 de 31 mutantes, 41 de 41 comprobaciones en Chromium. En Chromium y bajo una subruta (`/peh-toolkit-final/`): instalable sin errores, una sola recarga tras un despliegue simulado, ninguna en la primera instalación y abre sin internet.
+  - Falta: instalarla en un Android y un iPhone reales.
+
 ## Pendiente
 
 - Tareas 10 y 11 de la retroalimentación del cliente (backlog sugerido en `docs/tareas-retroalimentacion-cliente.md`): solo si el cliente las aprueba, y la 10 necesita aprobar antes la RN8.

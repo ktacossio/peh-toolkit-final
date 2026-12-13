@@ -24,7 +24,7 @@ App web (MVP) que asiste a quien evalúa una defensa oral o una entrevista técn
 - HTML, CSS y JavaScript con módulos ES. Sin framework ni paso de build.
 - Datos en IndexedDB (respaldo: `localStorage`, luego memoria), siempre a través de `js/almacen.js`. La implementación la elige `js/almacenamiento/elegir.js` al abrir la app; `almacen.js` solo conoce la interfaz getItem/setItem/removeItem. Antes de mostrar algo como guardado de forma definitiva (el cierre), esperar `confirmarGuardado()`.
 - Patrones con propósito, no decorativos: State (`estados-sesion.js`), Adapter y Singleton (`almacenamiento/`), Facade (`servicio-evaluacion.js`) y Strategy (`FORMATOS_EXPORTACION`). Las pantallas cierran y calculan el veredicto solo a través de la fachada.
-- PWA: `manifest.webmanifest` y `service-worker.js` para funcionar sin internet.
+- PWA instalable en Android e iOS: `manifest.json`, `icons/` (PNG de 192 y 512, «any maskable») y `sw.js` (primero la red, si falla la caché; `skipWaiting` y `clients.claim`). `js/actualizacion.js` registra `sw.js`, busca versiones nuevas al cargar y al volver a la app, y recarga cuando cambia el controlador. Todo con rutas relativas (`./`), para servir en la raíz o en una subruta. Cada archivo nuevo va a `ARCHIVOS` de `sw.js`, subiendo su `VERSION`.
 - Pruebas con `node --test` (Node 18 o superior), sin dependencias. Por eso `js/motor.js` no toca el DOM.
 - Publicación en GitHub Pages desde la rama `main`.
 
@@ -50,16 +50,17 @@ peh-toolkit/
 │   ├── historial-preguntas.js  «Anterior» y «Siguiente» de la pregunta sugerida
 │   ├── dialogo.js        diálogos de la app (confirmarAccion y avisar)
 │   ├── recomendacion-respuesta.js  señales observables de la respuesta (nunca 1 ni 0)
+│   ├── actualizacion.js  registro de sw.js y recarga tras un despliegue
 │   └── pantallas/        crear-sesion.js, sesion.js, resultado.js, historial.js, acerca.js, banco-preguntas.js
 ├── data/banco.json       preguntas por contexto y tipo Lipman
 ├── data/microguias.json  condiciones de 1 y 0 por criterio
 ├── data/justificaciones.json  causas de un 0 por criterio (catálogo con versión)
-├── iconos/               icono.svg (PWA y pestaña) y apple-touch-icon.png (iPhone)
+├── icons/                icon-192.png e icon-512.png (PWA e iPhone) e icono.svg (pestaña)
 ├── tests/                *.test.js (node --test), incluidos estados, almacenamiento y privacidad
 ├── scripts/              smoke.mjs, mutantes.mjs y verificar-navegador.py
 ├── deploy/nginx.conf     Nginx del contenedor (Dockerfile, compose.yaml)
-├── manifest.webmanifest
-├── service-worker.js
+├── manifest.json
+├── sw.js
 ├── docs/                 ERS y plan (no se publican en la app)
 ├── PROGRESO.md           lo hecho, lo pendiente y el siguiente paso
 ├── LICENSE

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- CSP también en la página, para el despliegue estático sin Nginx
        (GitHub Pages solo tiene esta). Todo del propio sitio, salvo el OCR
        de RF-14: Tesseract.js desde jsDelivr (script, worker y núcleo
@@ -10,17 +10,24 @@
        desde blob: y 'wasm-unsafe-eval'; la vista previa de la foto, blob:.
        Nginx agrega frame-ancestors, que en <meta> no se puede usar. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="theme-color" content="#3b6ea5">
+  <!-- PWA instalable (Android e iOS): manifiesto, color de la barra y
+       modo pantalla completa al abrirla desde la pantalla de inicio. -->
+  <meta name="theme-color" content="#161618">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PEH Toolkit">
   <title>PEH Toolkit</title>
   <!-- Fija el tema claro u oscuro antes de pintar (js/tema.js). Script
        clásico y externo: la CSP no admite scripts en línea. -->
   <script src="js/tema-inicial.js"></script>
   <link rel="stylesheet" href="css/estilos.css">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="./manifest.json">
   <!-- Ícono de la pestaña y, en iPhone, el de la pantalla de inicio
-       (Safari no usa el SVG del manifiesto: pide un PNG cuadrado). -->
-  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+       (Safari no usa los íconos del manifiesto: pide un PNG cuadrado). -->
+  <link rel="icon" href="./icons/icono.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
   <!-- Cabecera común: botón de tema (js/tema.js). Dice la acción que hace

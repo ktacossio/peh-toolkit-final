@@ -37,7 +37,7 @@ Cada caso apunta a la prueba automática que lo verifica. Así, «pasa» o «fal
 - El cambio dice qué requisito, regla o tarea del cliente atiende (RF, RN o punto de la retroalimentación).
 - Si el cambio agrega una regla, trae su prueba en el mismo PR.
 - El código pasa el lint (`npm run lint`) antes de pedir revisión.
-- Si se agregó un archivo que la app sirve, está en `ARCHIVOS` de `service-worker.js` (lo revisa `tests/sin-internet.test.js`).
+- Si se agregó un archivo que la app sirve, está en `ARCHIVOS` de `sw.js` (lo revisa `tests/sin-internet.test.js`).
 
 ### Salida (cuándo un cambio se puede integrar en `main`)
 
@@ -75,7 +75,7 @@ Si falla una prueba de las reglas que no se rompen (RN1 a RN5) o el modo sin int
 | CP-18 | RN4 | Integración | Caso de uso (error) | Marcar o cerrar otra vez una sesión cerrada | Rechazado; lo guardado no cambia | `integracion` › «flujo de error (RN4)…» |
 | CP-19 | RF-11 | Unitario | Partición | Exportar a CSV | BOM UTF-8, separador «;», columnas en el orden de la tabla 1 | `exportar` › «el CSV empieza con BOM…» y «…campos en orden» |
 | CP-20 | RF-11, OCP | Unitario | Contrato | Cada botón `data-exportar` de `index.html` | Su formato está registrado; `toString` no pasa por formato | `exportar` › «cada botón data-exportar…» y «un nombre heredado…» |
-| CP-21 | RNF-06, HU-06 | Unitario | Contrato | Los archivos de `css`, `js`, `data` e `iconos` | Todos están en la caché del service worker | `sin-internet` › «cada archivo que la app sirve está en la caché…» |
+| CP-21 | RNF-06, HU-06 | Unitario | Contrato | Los archivos de `css`, `js`, `data` e `icons` | Todos están en la caché del service worker | `sin-internet` › «cada archivo que la app sirve está en la caché…» |
 | CP-22 | RNF-06, HU-06 | Sistema | Caso de uso | Sin internet: recargar, evaluar y cerrar | La app carga desde la caché y cierra con su veredicto | `verificar-navegador.py` › «sin internet: carga, evalúa y cierra» |
 | CP-23 | RNF-01 | Sistema | Rendimiento | 1.000 cálculos del veredicto en Chromium | Menos de 100 ms cada uno | `verificar-navegador.py` › «calcularVeredicto < 100 ms» |
 | CP-24 | RF-13 | Unitario | Partición | Banco importado sin `marco` o con un marco de más de 200 caracteres | Sin marco: se importa con aviso; más de 200: se rechaza | `banco` › «avisa (sin rechazar)…» y «rechaza un marco que… supera el largo máximo» |

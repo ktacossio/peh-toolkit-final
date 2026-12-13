@@ -40,6 +40,11 @@ const MUTANTES = [
   ['js/recomendacion-respuesta.js', '  if (palabras(respuesta).length === 0) {\n    return null;\n  }', '', 'Señales: aparecen con la respuesta vacía'],
   ['js/recomendacion-respuesta.js', 'const COPIA_LITERAL = 5;', 'const COPIA_LITERAL = 4;', 'Señales: cuatro palabras de la pregunta cuentan como copia'],
   ['js/recomendacion-respuesta.js', 'partes.every((parte, j) => planas[k + j] === parte)', 'partes.every((parte, j) => planas[k + j]?.startsWith(parte))', 'Señales: «porquería» cuenta como el conector «porque»'],
+  ['js/actualizacion.js', '    if (!habiaControlador) {\n      habiaControlador = true;\n      return;\n    }', '', 'PWA: recarga en la primera instalación'],
+  ['js/actualizacion.js', '    if (!pendiente || recargando) {', '    if (!pendiente) {', 'PWA: recarga en bucle con cada controllerchange'],
+  ['js/actualizacion.js', '    if (!aunqueOcupado && hayTrabajoEnCurso(documento)) {', '    if (false) {', 'PWA: recarga mientras se escribe la respuesta'],
+  ['js/actualizacion.js', "{ updateViaCache: 'none' }", '{}', 'PWA: sw.js pasa por la caché HTTP y la actualización se atrasa'],
+  ['sw.js', '      .then(() => self.clients.claim()),', '', 'PWA: la versión nueva no toma el control de la página abierta'],
 ];
 
 function correrPruebas() {

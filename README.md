@@ -108,14 +108,16 @@ Dónde el código aún no cumple: las pantallas (`js/pantallas/*.js`) mezclan pr
 python -m http.server 8000
 ```
 
-Si después de un cambio el navegador muestra una versión vieja, recarga con Ctrl+Shift+R.
+Si después de un cambio el navegador muestra una versión vieja, recarga con Ctrl+Shift+R (no debería pasar: `sw.js` pide siempre la red primero).
 
 ### Instalarla en el celular
 
 Abre la versión publicada una vez con internet; desde ahí funciona sin conexión.
 
 - **Android (Chrome):** menú ⋮ → «Instalar app» o «Agregar a la pantalla principal».
-- **iPhone (Safari):** botón Compartir → «Agregar a inicio». El ícono es `iconos/apple-touch-icon.png`, porque Safari no usa el SVG del manifiesto.
+- **iPhone (Safari):** botón Compartir → «Agregar a inicio». Se abre a pantalla completa, sin la barra de Safari; el ícono es `icons/icon-192.png`.
+
+Tras cada despliegue (GitHub Pages o Vercel) la app instalada se actualiza sola: al abrirla o volver a ella busca un `sw.js` nuevo y, si lo hay, recarga en cuanto nadie esté escribiendo. La sesión en curso se retoma sola.
 
 Las sesiones viven solo en ese navegador: si se borran sus datos (o se desinstala la app), se borran también. Antes de hacerlo, cierra las sesiones pendientes y exporta el historial (solo lleva las cerradas).
 

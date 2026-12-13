@@ -411,7 +411,7 @@ def main():
         pagina.on("dialog", lambda d: (DIALOGOS_NATIVOS.append(d.message), d.dismiss()))
 
         # 1. Migración desde la versión anterior (v6 guardaba en localStorage).
-        pagina.goto(BASE + "manifest.webmanifest")
+        pagina.goto(BASE + "manifest.json")
         anterior = {
             "id": "sesion-v6",
             "codigoEvaluado": "OLD1",

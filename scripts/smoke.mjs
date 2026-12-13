@@ -14,9 +14,10 @@ const comprobaciones = [
   ['/data/justificaciones.json', (texto) => Number.isInteger(JSON.parse(texto).version)],
   ['/data/banco.json', (texto) => Array.isArray(JSON.parse(texto).preguntas)],
   ['/data/microguias.json', (texto) => Boolean(JSON.parse(texto).criterios?.C4)],
-  ['/service-worker.js', (texto) => texto.includes('caches')],
-  ['/manifest.webmanifest', (texto) => Boolean(JSON.parse(texto).name)],
-  ['/iconos/apple-touch-icon.png', () => true],
+  ['/sw.js', (texto) => texto.includes('caches')],
+  ['/manifest.json', (texto) => Boolean(JSON.parse(texto).name)],
+  ['/icons/icon-192.png', () => true],
+  ['/icons/icon-512.png', () => true],
 ];
 
 let fallas = 0;

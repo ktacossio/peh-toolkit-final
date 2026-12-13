@@ -35,11 +35,11 @@ COPY deploy/nginx.conf /etc/nginx/nginx.conf
 
 WORKDIR /usr/share/nginx/html
 RUN rm -rf ./*
-COPY index.html manifest.webmanifest service-worker.js ./
+COPY index.html manifest.json sw.js ./
 COPY css ./css
 COPY js ./js
 COPY data ./data
-COPY iconos ./iconos
+COPY icons ./icons
 # OCR local (RF-14): disponible.json siempre; Tesseract si el equipo lo instaló.
 COPY vendor ./vendor
 # version.json: la prueba de humo y el equipo ven qué versión está corriendo.
