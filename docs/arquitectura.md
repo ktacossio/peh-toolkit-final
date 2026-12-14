@@ -357,7 +357,7 @@ flowchart LR
 ```
 
 - **Producción:** un contenedor `peh-toolkit:1.1.0` con Nginx Alpine sin root, detrás del proxy HTTPS de la UAH. Se despliega siempre desde una etiqueta (`docs/despliegue-uah.md`). No hay secretos: `.env.example` solo trae la versión, el puerto y la IP.
-- **Respaldo:** GitHub Pages publica `main`, en <https://6markryzer9.github.io/peh-toolkit/>.
+- **Respaldo:** GitHub Pages publica `main`, en <https://ktacossio.github.io/peh-toolkit-final/>.
 - **En local:** `python -m http.server 8000`, o `docker compose up -d --build --wait`.
 - **Sin internet:** después de la primera visita, el service worker sirve la app desde su caché (RNF-06, RNF-08).
 

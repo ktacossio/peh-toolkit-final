@@ -101,7 +101,7 @@ Dónde el código aún no cumple: las pantallas (`js/pantallas/*.js`) mezclan pr
 ## Probar la app
 
 - Versión publicada en el servidor de la UAH: _(pendiente: agregar la URL al desplegar)_
-- Respaldo en GitHub Pages: <https://6markryzer9.github.io/peh-toolkit/>
+- Respaldo en GitHub Pages: <https://ktacossio.github.io/peh-toolkit-final/>
 - En tu computador, desde la carpeta del proyecto, levanta un servidor estático y abre <http://localhost:8000>:
 
 ```bash
@@ -201,7 +201,7 @@ Proyecto del ramo Ingeniería de Software, Universidad Alberto Hurtado, 2026.
 
 ## Cómo colaborar (equipo)
 
-1. Clonar el repositorio: `git clone https://github.com/6MarkRyzer9/peh-toolkit.git`
+1. Clonar el repositorio: `git clone https://github.com/ktacossio/peh-toolkit-final.git`
 2. Crear una rama por tarea: `git checkout -b nombre-de-la-tarea`
 3. Hacer commits pequeños y abrir un *pull request* hacia `main` para que otra persona lo revise.
 4. Antes de subir, correr las pruebas: `node --test`

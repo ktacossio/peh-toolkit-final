@@ -96,5 +96,5 @@ Entrega final del MVP, publicada en GitHub Pages.
 
 Las versiones de prueba anteriores (beta del 22-11-2026 y versión congelada del 29-11-2026) no llevaban número.
 
-[1.1.0]: https://github.com/6MarkRyzer9/peh-toolkit/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/6MarkRyzer9/peh-toolkit/releases/tag/v1.0.0
+[1.1.0]: https://github.com/ktacossio/peh-toolkit-final/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/ktacossio/peh-toolkit-final/releases/tag/v1.0.0

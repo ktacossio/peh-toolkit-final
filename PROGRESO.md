@@ -6,7 +6,7 @@
 
 - Estructura del repositorio según CLAUDE.md, con esqueletos comentados de cada módulo.
 - `LICENSE` (MIT, 2026, equipo PEH Toolkit) y `README.md` con la atribución a Fabrizzio Fatoruzzo (RNF-05).
-- Repositorio público en GitHub: <https://github.com/6MarkRyzer9/peh-toolkit>.
+- Repositorio público en GitHub: <https://github.com/ktacossio/peh-toolkit-final>.
 - `js/motor.js`: `calcularVeredicto` según el contrato (regla conjuntiva RN1, «sin evaluar» RN3, validación de valores).
 - `tests/motor.test.js`: 10 pruebas que pasan (16 combinaciones de 1/0, casos con null/undefined, determinismo, valores inválidos). Correr con `node --test tests/motor.test.js`.
 - `index.html` + `js/app.js`: pantalla «Crear sesión» (contexto + código del evaluado) funcionando en el navegador, verificada a 360–375 px.
@@ -20,7 +20,7 @@
 - Pantalla de resultado (`js/pantallas/resultado.js`): veredicto PEH, criterio(s) fallido(s) con su micro-guía cargada desde `data/microguias.json` (CU-09), las cuatro marcas y «Nueva sesión». Verificada en el navegador: cerrar con C3=0 muestra «Falló: C3» con la micro-guía, y al recargar la app vuelve a «Crear sesión» con el registro cerrado intacto.
 - Pantalla «Acerca de» (RNF-05): qué es la app, autoría del protocolo (Fabrizzio Fatoruzzo), equipo, licencia MIT y enlace al código fuente. Contenido estático en `index.html`; `js/pantallas/acerca.js` solo conecta el botón de volver. Verificada en el navegador a 375 px, sin desplazamiento horizontal.
 - `data/banco.json` con 12 preguntas de ejemplo y `data/microguias.json` con las micro-guías del Hito 1.
-- GitHub Pages activado desde `main`: <https://6markryzer9.github.io/peh-toolkit/>.
+- GitHub Pages activado desde `main`: <https://ktacossio.github.io/peh-toolkit-final/>.
 - Pausar y retomar (Could del plan, adelantado): «Pausar» en la pantalla de sesión guarda la sesión tal como va (sin confirmación, porque es reversible); la pantalla «Crear sesión» lista las sesiones en pausa con código, contexto, fecha de inicio y cuántos criterios llevan marcados, con «Retomar» y «Descartar» (este sí confirma). Al recargar, una sesión pausada no se retoma sola. El botón provisional «Descartar» de la pantalla de sesión se eliminó. En `almacen.js`: `pausarSesion` y `retomarSesion` con 5 pruebas nuevas (35 en total); las marcas solo se corrigen con la sesión abierta.
 - PWA (RNF-06, RNF-08): `service-worker.js` implementado y registrado desde `app.js`. Estrategia «primero la red, si falla la caché»: con internet la app siempre está al día; sin internet funciona completa con la última versión descargada. Ícono en `iconos/icono.svg` y manifest con ícono para poder instalarla. Verificado en el navegador: con el servidor apagado la app carga entera y se puede crear una sesión.
 

@@ -28,7 +28,7 @@ git --version
 ### 2. Traer la versión etiquetada
 
 ```bash
-git clone https://github.com/6MarkRyzer9/peh-toolkit.git
+git clone https://github.com/ktacossio/peh-toolkit-final.git
 cd peh-toolkit
 git checkout v1.1.0          # siempre una versión etiquetada, nunca «lo último» de main
 cp .env.example .env         # APP_VERSION=1.1.0, PUERTO=8080, HOST_IP=127.0.0.1
