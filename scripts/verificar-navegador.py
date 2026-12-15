@@ -131,6 +131,35 @@ def respuesta_guardada(pagina):
     return abiertas[-1].get("respuestaRegistrada") if abiertas else None
 
 
+def etiqueta_marco(pagina):
+    # Como la ve la persona: la hoja de estilos la pasa a mayúsculas.
+    return pagina.inner_text("#pregunta-marco-etiqueta").strip()
+
+
+def verificar_etiqueta_marco(pagina):
+    comprobar(
+        "marco de referencia: etiqueta genérica al abrir",
+        etiqueta_marco(pagina) == "MARCO DE REFERENCIA · EXPLÍCITO AL EVALUADO",
+        etiqueta_marco(pagina),
+    )
+    esperado = {
+        "#pestana-voz": "MARCO DE REFERENCIA · ENÚNCIALO",
+        "#pestana-foto": "MARCO DE REFERENCIA · MUÉSTRALO",
+        "#pestana-escrita": "MARCO DE REFERENCIA · LÉELO",
+    }
+    for pestana, texto in esperado.items():
+        pagina.click(pestana)
+        comprobar(f"marco de referencia: {pestana} cambia la etiqueta", etiqueta_marco(pagina) == texto, etiqueta_marco(pagina))
+    pagina.focus("#pestana-escrita")
+    pagina.keyboard.press("ArrowLeft")
+    comprobar(
+        "marco de referencia: con flechas también cambia (← abre «Oral / Voz»)",
+        etiqueta_marco(pagina) == "MARCO DE REFERENCIA · ENÚNCIALO",
+        etiqueta_marco(pagina),
+    )
+    pagina.click("#pestana-escrita")
+
+
 def verificar_respuesta(pagina):
     pagina.click("#boton-crear")
     pagina.wait_for_selector("#pantalla-sesion:not(.oculto)")
@@ -138,6 +167,7 @@ def verificar_respuesta(pagina):
         "respuesta: pestaña «Escrita» activa al abrir",
         pagina.get_attribute("#pestana-escrita", "aria-selected") == "true",
     )
+    verificar_etiqueta_marco(pagina)
 
     pagina.fill("#respuesta-registrada", "Explicó la premisa y su conclusión")
     pagina.wait_for_timeout(700)

@@ -25,7 +25,7 @@ Las preguntas no ponderan en el veredicto, pero condicionan la validez del juici
 
 - Funciona en el navegador, sin internet y sin servidores: los datos viven solo en el dispositivo del evaluador. Se puede instalar como app (PWA).
 - El evaluado se identifica únicamente con un código alfanumérico (sin nombre, RUT ni contacto). La app lo genera al elegir el contexto, sin repetir los guardados en el dispositivo, y lo muestra con «Copiar» para anotarlo en la pauta.
-- Preguntas sugeridas por contexto y tipo Lipman, que se pueden editar o agregar durante la sesión sin tocar el banco. Cada pregunta muestra destacado su marco (el autor, la disciplina, el currículo, la postura o el código al que se acota), para decirlo en voz alta. Si una pregunta no tiene marco, la app avisa sin bloquear al editarla, agregarla o importarla.
+- Preguntas sugeridas por contexto y tipo Lipman, que se pueden editar o agregar durante la sesión sin tocar el banco. Cada pregunta muestra destacado su marco de referencia (el autor, la disciplina, el currículo, la postura o el código al que se acota), para decirlo en voz alta. Si una pregunta no tiene marco, la app avisa sin bloquear al editarla, agregarla o importarla.
 - Micro-guía de cada criterio, pausar y retomar sesiones (la pantalla de inicio lista las que siguen sin cerrar y qué criterios les faltan), y cierre con confirmación.
 - Al marcar 0, la causa se puede elegir con un toque de un catálogo del cliente («Afirmó algo factualmente falso», por ejemplo). Es opcional y no bloquea el cierre; el resultado la muestra y la exportación lleva su código.
 - Si un criterio no se pudo evaluar (no se alcanzó a preguntar, la pregunta no lo permitía o quien evalúa no tiene la competencia para juzgar C3), «No evaluable» lo deja sin evaluar con su causa, en vez de registrar un 0 que no se demostró. La sesión queda pendiente hasta reinterrogar o derivar ese criterio, y la pantalla de inicio muestra la causa al retomarla.
@@ -77,7 +77,7 @@ Cada sesión cerrada se exporta como una fila del CSV o un objeto del JSON, con 
 
 ## Tecnología
 
-HTML, CSS y JavaScript con módulos ES, sin frameworks ni paso de build. Datos en **IndexedDB** (ERS §3.3.2), con respaldo automático a `localStorage` si el navegador bloquea IndexedDB. PWA para uso sin conexión. Versión actual: **1.1.0** ([versionado semántico](https://semver.org/lang/es/)).
+HTML, CSS y JavaScript con módulos ES, sin frameworks ni paso de build. Datos en **IndexedDB** (ERS §3.3.2), con respaldo automático a `localStorage` si el navegador bloquea IndexedDB. PWA para uso sin conexión. El dictado por voz usa la API de reconocimiento del navegador y requiere conexión; sin internet, la app ofrece escritura manual. Versión actual: **1.1.0** ([versionado semántico](https://semver.org/lang/es/)).
 
 Al abrir la versión 1.1.0 por primera vez, las sesiones guardadas por la 1.0 en `localStorage` se copian solas a IndexedDB. La copia original no se borra.
 

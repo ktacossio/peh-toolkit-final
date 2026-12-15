@@ -137,15 +137,15 @@ function senalC3(respuesta, marco) {
     return {
       criterio: 'C3',
       nombre: 'Adecuación Disciplinar',
-      observaciones: ['La pregunta no tiene marco: sin él no se puede resolver C3.'],
+      observaciones: ['La pregunta no tiene marco de referencia: sin él no se puede resolver C3.'],
     };
   }
   const delMarco = conceptos(marco);
   const nombrados = presentes(delMarco, respuesta);
   const observaciones = [
     nombrados.length > 0
-      ? `Nombra ${nombrados.length} de ${delMarco.length} términos del marco: ${lista(nombrados)}.`
-      : 'No nombra términos del marco; puede que lo exprese con otras palabras.',
+      ? `Nombra ${nombrados.length} de ${delMarco.length} términos del marco de referencia: ${lista(nombrados)}.`
+      : 'No nombra términos del marco de referencia; puede que lo exprese con otras palabras.',
   ];
   return { criterio: 'C3', nombre: 'Adecuación Disciplinar', observaciones };
 }

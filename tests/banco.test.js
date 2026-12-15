@@ -195,7 +195,7 @@ test('avisa (sin rechazar) qué preguntas activas no tienen marco', () => {
   assert.equal(revision.ok, true);
   assert.deepEqual(revision.avisos, [
     'Preguntas activas sin «marco» (2 de 3): sin-marco, en-blanco. ' +
-      'Sin marco no se puede resolver C3: dilo en voz alta al preguntar.',
+      'Sin marco de referencia no se puede resolver C3: hazlo explícito al preguntar.',
   ]);
 });
 
@@ -209,7 +209,7 @@ test('si ninguna pregunta activa tiene marco, lo dice sin listarlas todas', () =
   assert.equal(revision.ok, true);
   assert.deepEqual(revision.avisos, [
     'Ninguna pregunta activa tiene «marco». ' +
-      'Sin marco no se puede resolver C3: dilo en voz alta al preguntar.',
+      'Sin marco de referencia no se puede resolver C3: hazlo explícito al preguntar.',
   ]);
 });
 

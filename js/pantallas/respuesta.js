@@ -16,6 +16,7 @@ import { guardarRespuesta } from '../almacen.js';
 import { crearProcesadores, ProcesamientoNoDisponible } from '../respuesta/procesadores.js';
 import { claseReconocimientoVoz } from '../respuesta/navegador.js';
 import { analizarRespuesta } from '../recomendacion-respuesta.js';
+import { etiquetaMarco } from '../marco-referencia.js';
 
 const ESPERA_GUARDADO_MS = 400;
 
@@ -40,7 +41,7 @@ export function iniciarRespuesta({ alCambiar }) {
   pestanas.addEventListener('click', (evento) => {
     const pestana = evento.target.closest('[role="tab"]');
     if (pestana) {
-      elegirPestana(pestana.dataset.modo);
+      elegirPestana(pestana.dataset.modo, { porUsuario: true });
     }
   });
   pestanas.addEventListener('keydown', moverEntrePestanas);
@@ -75,6 +76,7 @@ export function abrirRespuesta(nueva) {
   pintarProceso('');
   pintarEstado(nueva.respuestaRegistrada ? 'Guardada.' : '');
   elegirPestana('escrita');
+  pintarEtiquetaMarco(null);
   pintarSenales();
 }
 
@@ -118,12 +120,22 @@ export function soltarRespuesta() {
   limpiarImagen();
   sesion = null;
   $('#respuesta-registrada').value = '';
+  pintarEtiquetaMarco(null);
   pintarSenales();
+}
+
+function pintarEtiquetaMarco(modo) {
+  $('#pregunta-marco-etiqueta').textContent = etiquetaMarco(modo);
 }
 
 // Pestañas
 
-function elegirPestana(modo) {
+// La etiqueta del marco de referencia sigue al modo que elige el evaluador;
+// al abrir o soltar una sesión vuelve a la genérica.
+function elegirPestana(modo, { porUsuario = false } = {}) {
+  if (porUsuario) {
+    pintarEtiquetaMarco(modo);
+  }
   for (const pestana of document.querySelectorAll('#pestanas-respuesta [role="tab"]')) {
     const activa = pestana.dataset.modo === modo;
     pestana.setAttribute('aria-selected', String(activa));
@@ -158,7 +170,7 @@ function moverEntrePestanas(evento) {
   }
   evento.preventDefault();
   pestanas[destino].focus();
-  elegirPestana(pestanas[destino].dataset.modo);
+  elegirPestana(pestanas[destino].dataset.modo, { porUsuario: true });
 }
 
 // Foto / Escaneo

@@ -196,7 +196,7 @@ function problemaDeMarco(original, marco) {
 // Una sola línea con las preguntas activas sin marco, para no llenar el
 // mensaje con una por pregunta. Si ninguna lo tiene, no hace falta listarlas.
 function avisoSinMarco(ids, totalActivas) {
-  const consecuencia = 'Sin marco no se puede resolver C3: dilo en voz alta al preguntar.';
+  const consecuencia = 'Sin marco de referencia no se puede resolver C3: hazlo explícito al preguntar.';
   if (ids.length === totalActivas) {
     return `Ninguna pregunta activa tiene «marco». ${consecuencia}`;
   }

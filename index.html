@@ -143,9 +143,11 @@
       <div class="tarjeta pregunta">
         <span class="pregunta-tipo" id="pregunta-tipo"></span>
         <p class="pregunta-texto" id="pregunta-texto">Cargando preguntas…</p>
-        <!-- Marco de la pregunta (punto 2.3): a qué se acota, para poder juzgar C3 -->
+        <!-- Marco de referencia de la pregunta (punto 2.3): a qué se acota, para
+             poder juzgar C3. La etiqueta cambia según el modo de respuesta
+             elegido abajo (js/marco-referencia.js). -->
         <p class="pregunta-marco oculto" id="pregunta-marco">
-          <span class="pregunta-tipo">Marco · dilo en voz alta</span>
+          <span class="pregunta-tipo" id="pregunta-marco-etiqueta">Marco de referencia · explícito al evaluado</span>
           <span id="pregunta-marco-texto"></span>
         </p>
 
@@ -168,7 +170,7 @@
           <!-- Marco (punto 2.3): no es obligatorio, pero sin él no se puede
                resolver C3; si falta, aparece un aviso que no bloquea «Usar» -->
           <div class="campo-marco">
-            <label for="pregunta-marco-campo">Marco</label>
+            <label for="pregunta-marco-campo">Marco de referencia</label>
             <input
               type="text"
               id="pregunta-marco-campo"
@@ -251,7 +253,7 @@
         Si un criterio no se pudo evaluar, toca su «?» y luego «No evaluable».
       </p>
       <p class="ayuda">
-        Atajos de teclado: 1 a 4 marcan «cumple» en C1 a C4; con Shift marcan «no cumple».
+        Atajos: teclas 1–4 marcan C1–C4 como cumple; 'Shift' + 1–4 marcan no cumple.
       </p>
 
       <div class="acciones-sesion">
@@ -420,6 +422,10 @@
           reconocimiento de voz del navegador, que en Chrome y Edge envía el
           audio al fabricante para transcribirlo; la app no guarda el audio
           ni la foto.
+        </p>
+        <p>
+          El dictado por voz usa la API de reconocimiento del navegador y
+          requiere conexión; sin internet, la app ofrece escritura manual.
         </p>
         <p>
           Si el proyecto incorpora cuentas, servidores o sincronización (ERS

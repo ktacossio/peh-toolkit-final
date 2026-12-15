@@ -8,7 +8,7 @@
 // que la versión nueva tome el control sin esperar a cerrar todas las
 // pestañas; js/actualizacion.js recarga la página en ese momento.
 
-const VERSION = 'peh-toolkit-v13';
+const VERSION = 'peh-toolkit-v14';
 
 // Todo lo que la app necesita para funcionar sin conexión.
 // Rutas relativas para que sirvan igual en local y en GitHub Pages.
@@ -35,6 +35,7 @@ const ARCHIVOS = [
   './js/historial-preguntas.js',
   './js/dialogo.js',
   './js/recomendacion-respuesta.js',
+  './js/marco-referencia.js',
   './js/actualizacion.js',
   './js/tema-inicial.js',
   './vendor/tesseract/disponible.json',

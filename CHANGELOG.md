@@ -63,6 +63,22 @@ Entrega final del Hito 3. Las sesiones de la 1.0 siguen funcionando: al abrir la
 - Un formato de exportación con un nombre heredado de JavaScript (`toString`) daba un error confuso. Ahora dice «formato desconocido».
 - Inyección de fórmulas: un texto exportado que empieza con `=`, `+`, `-`, `@`, tabulación o retorno de carro sale con un apóstrofo delante, para que Excel no lo ejecute.
 
+### Ajustes de la validación final con el cliente (2026-12-14)
+
+Ajustes menores de usabilidad y documentación pedidos en la validación final con el cliente. No cambian las reglas de negocio (RN1–RN5), el veredicto ni la exportación; son parte de la 1.1.0, que aún no se etiqueta.
+
+#### Cambiado
+- «Marco» pasa a llamarse «Marco de referencia» en la tarjeta de la pregunta, en el campo de «Editar» y «Agregar» y en los avisos.
+- La etiqueta del marco de referencia ya no es fija («Marco · dilo en voz alta»): sigue al modo de respuesta que elige el evaluador. «Oral / Voz»: «MARCO DE REFERENCIA · ENÚNCIALO»; «Escrita»: «… · LÉELO»; «Foto / Escaneo»: «… · MUÉSTRALO»; al abrir la sesión: «… · EXPLÍCITO AL EVALUADO» (`js/marco-referencia.js`).
+- Texto de los atajos: «Atajos: teclas 1–4 marcan C1–C4 como cumple; 'Shift' + 1–4 marcan no cumple.».
+- El service worker pasa a `peh-toolkit-v14` y guarda el módulo nuevo para el uso sin internet.
+
+#### Documentación
+- «Acerca de» y el README explican la excepción de red del dictado (RNF-04): «El dictado por voz usa la API de reconocimiento del navegador y requiere conexión; sin internet, la app ofrece escritura manual.».
+
+#### Pruebas
+- `tests/marco-referencia.test.js` (7 pruebas) y dos mutantes nuevos: 281 pruebas y 33 de 33 mutantes eliminados.
+
 ## [1.0.0] - 2026-12-10
 
 Entrega final del MVP, publicada en GitHub Pages.

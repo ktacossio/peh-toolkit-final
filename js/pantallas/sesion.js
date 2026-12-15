@@ -355,7 +355,7 @@ function pintarAvisoMarco() {
   const vacio = document.querySelector('#pregunta-marco-campo').value.trim() === '';
   const aviso = document.querySelector('#pregunta-marco-aviso');
   aviso.textContent = vacio
-    ? 'Sin marco no se puede resolver C3. Puedes usar la pregunta igual.'
+    ? 'Sin marco de referencia no se puede resolver C3. Puedes usar la pregunta igual.'
     : '';
   aviso.classList.toggle('oculto', !vacio);
 }

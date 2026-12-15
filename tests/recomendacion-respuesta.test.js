@@ -99,16 +99,16 @@ test('C2: lista los conectores que aparecen', () => {
 
 test('C3: sin marco lo dice; con marco cuenta sus términos', () => {
   const sinMarco = analizarRespuesta({ respuesta: 'Una respuesta cualquiera.', marco: null });
-  assert.match(observacionesDe(sinMarco, 'C3'), /no tiene marco/);
+  assert.match(observacionesDe(sinMarco, 'C3'), /no tiene marco de referencia/);
 
   const nombra = analizarRespuesta({
     respuesta: 'Para hegel la DIALECTICA es el motor.',
     marco: MARCO,
   });
-  assert.match(observacionesDe(nombra, 'C3'), /Nombra 2 de 2 términos del marco: «hegel», «DIALECTICA»/);
+  assert.match(observacionesDe(nombra, 'C3'), /Nombra 2 de 2 términos del marco de referencia: «hegel», «DIALECTICA»/);
 
   const noNombra = analizarRespuesta({ respuesta: 'La historia cambia.', marco: MARCO });
-  assert.match(observacionesDe(noNombra, 'C3'), /No nombra términos del marco/);
+  assert.match(observacionesDe(noNombra, 'C3'), /No nombra términos del marco de referencia/);
 });
 
 test('C4: autoría propia y menciones de delegación', () => {

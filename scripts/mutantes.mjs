@@ -40,6 +40,8 @@ const MUTANTES = [
   ['js/recomendacion-respuesta.js', '  if (palabras(respuesta).length === 0) {\n    return null;\n  }', '', 'Señales: aparecen con la respuesta vacía'],
   ['js/recomendacion-respuesta.js', 'const COPIA_LITERAL = 5;', 'const COPIA_LITERAL = 4;', 'Señales: cuatro palabras de la pregunta cuentan como copia'],
   ['js/recomendacion-respuesta.js', 'partes.every((parte, j) => planas[k + j] === parte)', 'partes.every((parte, j) => planas[k + j]?.startsWith(parte))', 'Señales: «porquería» cuenta como el conector «porque»'],
+  ['js/marco-referencia.js', 'Object.hasOwn(ETIQUETAS_MARCO, modo)', 'modo in ETIQUETAS_MARCO', 'Marco de referencia: un modo heredado («toString») da una etiqueta rota'],
+  ['js/marco-referencia.js', "  escrita: 'Marco de referencia · léelo',", "  escrita: 'Marco de referencia · enúncialo',", 'Marco de referencia: el modo escrito pide enunciarlo'],
   ['js/actualizacion.js', '    if (!habiaControlador) {\n      habiaControlador = true;\n      return;\n    }', '', 'PWA: recarga en la primera instalación'],
   ['js/actualizacion.js', '    if (!pendiente || recargando) {', '    if (!pendiente) {', 'PWA: recarga en bucle con cada controllerchange'],
   ['js/actualizacion.js', '    if (!aunqueOcupado && hayTrabajoEnCurso(documento)) {', '    if (false) {', 'PWA: recarga mientras se escribe la respuesta'],

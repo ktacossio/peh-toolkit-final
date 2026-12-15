@@ -175,6 +175,8 @@
   - 274 pruebas, 31 de 31 mutantes, 41 de 41 comprobaciones en Chromium. En Chromium y bajo una subruta (`/peh-toolkit-final/`): instalable sin errores, una sola recarga tras un despliegue simulado, ninguna en la primera instalación y abre sin internet.
   - Falta: instalarla en un Android y un iPhone reales.
 
+- Ajustes de la validación final con el cliente (rama `ajustes-validacion-final`): «Marco de referencia» en la tarjeta, el campo y los avisos; etiqueta del marco que sigue al modo de respuesta (enúncialo, léelo, muéstralo; «explícito al evaluado» al abrir); texto nuevo de los atajos; nota del dictado y la red (RNF-04) en «Acerca de» y el README; service worker `peh-toolkit-v14`. 281 pruebas, ESLint sin errores y 33 de 33 mutantes.
+
 ## Pendiente
 
 - Tareas 10 y 11 de la retroalimentación del cliente (backlog sugerido en `docs/tareas-retroalimentacion-cliente.md`): solo si el cliente las aprueba, y la 10 necesita aprobar antes la RN8.
